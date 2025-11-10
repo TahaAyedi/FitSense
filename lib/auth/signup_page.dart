@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../pages/home_page.dart';
+import '../theme/app_colors.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -29,7 +30,8 @@ class _SignUpPageState extends State<SignUpPage> {
     final name = nameController.text.trim();
 
     try {
-      UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      UserCredential userCredential =
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -63,9 +65,19 @@ class _SignUpPageState extends State<SignUpPage> {
       } else if (e.code == 'email-already-in-use') {
         errorMessage = 'An account already exists for that email.';
       }
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage)));
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('An unexpected error occurred during signup.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: AppColors.spaceCadet,
+        ),
+      );
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('An unexpected error occurred during signup.'),
+          backgroundColor: AppColors.spaceCadet,
+        ),
+      );
     } finally {
       setState(() => loading = false);
     }
@@ -85,14 +97,19 @@ class _SignUpPageState extends State<SignUpPage> {
       validator: validator,
       decoration: InputDecoration(
         labelText: labelText,
+        labelStyle: const TextStyle(color: AppColors.spaceCadet),
         filled: true,
-        fillColor: Colors.grey.shade100,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
+        fillColor: AppColors.azureWeb,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.verdigris, width: 2),
+        ),
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }
@@ -100,11 +117,15 @@ class _SignUpPageState extends State<SignUpPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.azureWeb,
       appBar: AppBar(
-        title: const Text('Create Account'),
+        title: const Text(
+          'Create Account',
+          style: TextStyle(color: AppColors.spaceCadet),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: Colors.black,
+        iconTheme: const IconThemeData(color: AppColors.spaceCadet),
       ),
       body: Center(
         child: SingleChildScrollView(
@@ -114,52 +135,111 @@ class _SignUpPageState extends State<SignUpPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('👋 Get Started!', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.blueAccent)),
-                const Text('Create your account to unlock all features.', style: TextStyle(fontSize: 16, color: Colors.grey)),
+                const Text(
+                  'Get Started!',
+                  style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.spaceCadet,
+                  ),
+                ),
+                const Text(
+                  'Create your account to unlock all features.',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.spaceCadet,
+                  ),
+                ),
                 const SizedBox(height: 30),
 
                 Row(
                   children: [
-                    Expanded(child: _buildTextField(controller: nameController, labelText: 'Name', validator: (v) => v!.isEmpty ? 'Enter your name' : null)),
+                    Expanded(
+                      child: _buildTextField(
+                        controller: nameController,
+                        labelText: 'Name',
+                        validator: (v) =>
+                        v!.isEmpty ? 'Enter your name' : null,
+                      ),
+                    ),
                     const SizedBox(width: 15),
-                    Expanded(child: _buildTextField(controller: familyNameController, labelText: 'Family Name', validator: (v) => v!.isEmpty ? 'Enter family name' : null)),
+                    Expanded(
+                      child: _buildTextField(
+                        controller: familyNameController,
+                        labelText: 'Family Name',
+                        validator: (v) =>
+                        v!.isEmpty ? 'Enter family name' : null,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 15),
 
-                _buildTextField(controller: usernameController, labelText: 'Username', validator: (v) => v!.isEmpty ? 'Choose a username' : null),
+                _buildTextField(
+                  controller: usernameController,
+                  labelText: 'Username',
+                  validator: (v) =>
+                  v!.isEmpty ? 'Choose a username' : null,
+                ),
                 const SizedBox(height: 15),
+
                 _buildTextField(
                   controller: emailController,
                   labelText: 'Email Address',
                   keyboardType: TextInputType.emailAddress,
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'Enter an email';
-                    if (!v.contains('@') || !v.contains('.')) return 'Enter a valid email';
+                    if (!v.contains('@') || !v.contains('.')) {
+                      return 'Enter a valid email';
+                    }
                     return null;
                   },
                 ),
                 const SizedBox(height: 15),
+
                 _buildTextField(
                   controller: passwordController,
                   labelText: 'Password (min 6 chars)',
                   isPassword: true,
                   validator: (v) {
                     if (v == null || v.isEmpty) return 'Enter a password';
-                    if (v.length < 6) return 'Password must be at least 6 characters';
+                    if (v.length < 6) {
+                      return 'Password must be at least 6 characters';
+                    }
                     return null;
                   },
                 ),
                 const SizedBox(height: 30),
 
                 SizedBox(
-                  height: 50,
+                  height: 55,
                   child: ElevatedButton(
                     onPressed: loading ? null : signup,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 5),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.keppel,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 4,
+                      shadowColor: AppColors.verdigris.withOpacity(0.4),
+                    ),
                     child: loading
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
-                        : const Text('Create Account', style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold)),
+                        ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 3,
+                      ),
+                    )
+                        : const Text(
+                      'Create Account',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ],

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'signup_page.dart';
 import '../pages/home_page.dart';
+import '../theme/app_colors.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -16,9 +17,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   bool loading = false;
 
-  bool isEmail(String input) {
-    return input.contains('@');
-  }
+  bool isEmail(String input) => input.contains('@');
 
   Future<void> login() async {
     if (!_formKey.currentState!.validate()) return;
@@ -32,10 +31,8 @@ class _LoginPageState extends State<LoginPage> {
     } else {
       try {
         final usersRef = FirebaseFirestore.instance.collection('users');
-        final snapshot = await usersRef
-            .where('username', isEqualTo: input)
-            .limit(1)
-            .get();
+        final snapshot =
+        await usersRef.where('username', isEqualTo: input).limit(1).get();
 
         if (snapshot.docs.isNotEmpty) {
           loginEmail = snapshot.docs.first.data()['email'] as String;
@@ -78,7 +75,10 @@ class _LoginPageState extends State<LoginPage> {
 
   void _showLoginError(String? message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message ?? 'An unknown error occurred')),
+      SnackBar(
+        content: Text(message ?? 'An unknown error occurred'),
+        backgroundColor: AppColors.spaceCadet,
+      ),
     );
   }
 
@@ -94,14 +94,20 @@ class _LoginPageState extends State<LoginPage> {
       validator: validator,
       decoration: InputDecoration(
         labelText: labelText,
+        labelStyle: const TextStyle(color: AppColors.spaceCadet),
         filled: true,
-        fillColor: Colors.grey.shade100,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
+        fillColor: AppColors.azureWeb,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide:
+          const BorderSide(color: AppColors.verdigris, width: 2),
+        ),
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       ),
     );
   }
@@ -109,6 +115,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.azureWeb,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(30),
@@ -118,17 +125,33 @@ class _LoginPageState extends State<LoginPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Text('Welcome Back!', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.blueAccent), textAlign: TextAlign.center),
+                const Text(
+                  'Welcome Back!',
+                  style: TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.spaceCadet,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 10),
-                Text('Sign in to your FitSense account.', style: TextStyle(fontSize: 16, color: Colors.grey.shade700), textAlign: TextAlign.center),
-                const SizedBox(height: 40),
+                const Text(
+                  'Sign in to your FitSense account.',
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.spaceCadet,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 50),
 
                 _buildTextField(
                   controller: emailOrUsernameController,
                   labelText: 'Email or Username',
-                  validator: (v) => v!.isEmpty ? 'Enter your email or username' : null,
+                  validator: (v) =>
+                  v!.isEmpty ? 'Enter your email or username' : null,
                 ),
-                const SizedBox(height: 15),
+                const SizedBox(height: 20),
 
                 _buildTextField(
                   controller: passwordController,
@@ -136,25 +159,55 @@ class _LoginPageState extends State<LoginPage> {
                   isPassword: true,
                   validator: (v) => v!.isEmpty ? 'Enter your password' : null,
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 40),
 
                 SizedBox(
-                  height: 50,
+                  height: 55,
                   child: ElevatedButton(
                     onPressed: loading ? null : login,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), elevation: 5),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.keppel,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 4,
+                      shadowColor: AppColors.verdigris.withOpacity(0.4),
+                    ),
                     child: loading
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 3))
-                        : const Text('Login', style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold)),
+                        ? const SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 3,
+                      ),
+                    )
+                        : const Text(
+                      'Login',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 25),
 
                 TextButton(
                   onPressed: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => const SignUpPage()));
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const SignUpPage()),
+                    );
                   },
-                  child: const Text('Don\'t have an account? Sign Up', style: TextStyle(color: Colors.blueGrey)),
+                  child: const Text(
+                    'Don\'t have an account? Sign Up',
+                    style: TextStyle(
+                      color: AppColors.processCyan,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 )
               ],
             ),
