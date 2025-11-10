@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "567646795454",
+    "project_id": "myprojecttp5-62549",
+    "storage_bucket": "myprojecttp5-62549.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:567646795454:android:7df67dec346940b68a90ef",
+        "android_client_info": {
+          "package_name": "com.coresense.fitsense"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBaf2PXH0IqKFK9rl0AeuIgutQMGXQ5IJw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:567646795454:android:0743ef8f14f66d178a90ef",
+        "android_client_info": {
+          "package_name": "com.example.projecttp5"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBaf2PXH0IqKFK9rl0AeuIgutQMGXQ5IJw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
