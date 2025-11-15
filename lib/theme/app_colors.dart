@@ -1,15 +1,27 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color keppel = Color(0xFF50BCAA);
-  static const Color azureWeb = Color(0xFFE5F1F0);
-  static const Color verdigris = Color(0xFF38B4BC);
-  static const Color spaceCadet = Color(0xFF12264D);
-  static const Color processCyan = Color(0xFF2AADDB);
+  // Base Colors
+  static const Color primaryDark = Color(0xFF12264D);
+  static const Color surfaceDark = Color(0xFF0C182B);
+  static const Color textLight = Color(0xFFE5F1F0);
 
-  static const LinearGradient gradientTop = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [keppel, azureWeb, verdigris, spaceCadet, processCyan],
+  // Accent Colors
+  static const Color accentGreen = Color(0xFF00FF87);
+  static const Color accentCyan = Color(0xFF38B4BC);
+  static const Color accentBlue = Color(0xFF2AADDB);
+
+  // Gradients
+  static const LinearGradient backgroundGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [primaryDark, surfaceDark],
+  );
+
+
+  static const LinearGradient ctaGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [accentGreen, accentBlue],
   );
 }

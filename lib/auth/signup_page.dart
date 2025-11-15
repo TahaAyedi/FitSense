@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../pages/home_page.dart';
+import '../onboarding/additional_info_page.dart';
+import '../theme/app_colors.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -44,10 +45,11 @@ class _SignUpPageState extends State<SignUpPage> {
 
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const HomePage()),
+        MaterialPageRoute(builder: (_) => const AdditionalInfoPage()),
             (Route<dynamic> route) => false,
       );
     } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Signup failed')));
     } finally {
       setState(() => loading = false);
@@ -60,52 +62,46 @@ class _SignUpPageState extends State<SignUpPage> {
     bool isPassword = false,
     IconData? prefixIcon,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: TextFormField(
-        controller: controller,
-        obscureText: isPassword ? _obscurePassword : false,
-        validator: (v) => v!.isEmpty ? 'Required' : null,
-        style: const TextStyle(color: Colors.black87),
-        decoration: InputDecoration(
-          labelText: label,
-          labelStyle: TextStyle(color: Colors.grey[600]),
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Color(0xFF38B4BC), width: 2),
-          ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          prefixIcon: prefixIcon != null
-              ? Icon(prefixIcon, color: const Color(0xFF38B4BC), size: 20)
-              : null,
-          suffixIcon: isPassword
-              ? IconButton(
-            icon: Icon(
-              _obscurePassword ? Icons.visibility_off : Icons.visibility,
-              color: Colors.grey[600],
-            ),
-            onPressed: () {
-              setState(() {
-                _obscurePassword = !_obscurePassword;
-              });
-            },
-          )
-              : null,
+    return TextFormField(
+      controller: controller,
+      obscureText: isPassword ? _obscurePassword : false,
+      validator: (v) => v!.isEmpty ? 'Required' : null,
+      keyboardType: isPassword ? TextInputType.text : TextInputType.emailAddress,
+      style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w500),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: Colors.grey[500], fontWeight: FontWeight.w400),
+        filled: true,
+        fillColor: AppColors.textLight,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
         ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.accentGreen, width: 2), // Highlight focus with new green
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
+        ),
+        prefixIcon: prefixIcon != null
+            ? Icon(prefixIcon, color: AppColors.accentCyan, size: 20)
+            : null,
+        suffixIcon: isPassword
+            ? IconButton(
+          icon: Icon(
+            _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            color: Colors.grey[600],
+          ),
+          onPressed: () {
+            setState(() {
+              _obscurePassword = !_obscurePassword;
+            });
+          },
+        )
+            : null,
       ),
     );
   }
@@ -115,54 +111,49 @@ class _SignUpPageState extends State<SignUpPage> {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF12264D), Color(0xFF38B4BC)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.3, 0.7],
-          ),
+          gradient: AppColors.backgroundGradient,
         ),
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Back Button and Title
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 20),
                   child: Row(
                     children: [
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textLight, size: 24),
+                        splashRadius: 24,
                       ),
                       const SizedBox(width: 8),
                       const Text(
-                        'Create Account',
+                        'Create Your Account',
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: 24,
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: AppColors.textLight,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 20),
-
                 // Signup Card
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(32),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(24),
+                    color: AppColors.surfaceDark,
+                    borderRadius: BorderRadius.circular(28),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
-                        blurRadius: 25,
-                        offset: const Offset(0, 10),
+                        color: AppColors.primaryDark.withOpacity(0.4),
+                        blurRadius: 30,
+                        offset: const Offset(0, 15),
                       ),
                     ],
                   ),
@@ -174,20 +165,20 @@ class _SignUpPageState extends State<SignUpPage> {
                         const Text(
                           'Join FitSense ✨',
                           style: TextStyle(
-                            fontSize: 28,
+                            fontSize: 30,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF12264D),
+                            color: AppColors.textLight,
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         Text(
-                          'Start your fitness journey today',
+                          'Start your fitness journey today.',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.grey[600],
+                            color: AppColors.textLight.withOpacity(0.7),
                           ),
                         ),
-                        const SizedBox(height: 32),
+                        const SizedBox(height: 40),
 
                         Row(
                           children: [
@@ -195,42 +186,42 @@ class _SignUpPageState extends State<SignUpPage> {
                               child: _buildField(
                                 controller: nameController,
                                 label: 'First Name',
-                                prefixIcon: Icons.person_outline,
+                                prefixIcon: Icons.badge_outlined,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 16),
                             Expanded(
                               child: _buildField(
                                 controller: familyNameController,
                                 label: 'Last Name',
-                                prefixIcon: Icons.people_outline,
+                                prefixIcon: Icons.badge_outlined,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 24),
 
                         _buildField(
                           controller: usernameController,
                           label: 'Username',
-                          prefixIcon: Icons.alternate_email,
+                          prefixIcon: Icons.alternate_email_rounded,
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 24),
 
                         _buildField(
                           controller: emailController,
                           label: 'Email',
                           prefixIcon: Icons.email_outlined,
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 24),
 
                         _buildField(
                           controller: passwordController,
                           label: 'Password',
                           isPassword: true,
-                          prefixIcon: Icons.lock_outline,
+                          prefixIcon: Icons.lock_outline_rounded,
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 40),
 
                         SizedBox(
                           height: 56,
@@ -238,48 +229,52 @@ class _SignUpPageState extends State<SignUpPage> {
                           child: ElevatedButton(
                             onPressed: loading ? null : signup,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF38B4BC),
-                              foregroundColor: Colors.white,
-                              elevation: 0,
+                              padding: EdgeInsets.zero,
+                              elevation: 8,
+                              shadowColor: AppColors.accentGreen.withOpacity(0.5),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              shadowColor: Colors.transparent,
                             ),
-                            child: loading
-                                ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
+                            child: Ink(
+                              decoration: BoxDecoration(
+                                gradient: AppColors.ctaGradient,
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                            )
-                                : const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
+                              child: Container(
+                                alignment: Alignment.center,
+                                constraints: const BoxConstraints(minHeight: 56),
+                                child: loading
+                                    ? const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 3,
+                                    color: AppColors.textLight,
+                                  ),
+                                )
+                                    : const Text(
                                   'Create Account',
                                   style: TextStyle(
                                     fontSize: 18,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.8,
+                                    color: AppColors.textLight,
                                   ),
                                 ),
-                                SizedBox(width: 8),
-                                Icon(Icons.arrow_forward, size: 20),
-                              ],
+                              ),
                             ),
                           ),
                         ),
 
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 32),
 
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               'Already have an account?',
-                              style: TextStyle(color: Colors.grey[600]),
+                              style: TextStyle(color: AppColors.textLight.withOpacity(0.7)),
                             ),
                             const SizedBox(width: 8),
                             GestureDetector(
@@ -287,8 +282,8 @@ class _SignUpPageState extends State<SignUpPage> {
                               child: const Text(
                                 'Sign In',
                                 style: TextStyle(
-                                  color: Color(0xFF38B4BC),
-                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.accentBlue,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
