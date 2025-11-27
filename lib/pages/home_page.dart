@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -6,6 +7,7 @@ import '../pages/myday_page.dart';
 import '../onboarding/additional_info_page.dart';
 import '../theme/app_colors.dart';
 import 'profile_page.dart';
+import 'workout_program_page.dart'; // Import the new page
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -39,8 +41,7 @@ class _HomePageState extends State<HomePage> {
   List<Widget> get _widgetOptions => <Widget>[
     HomeContent(userProfile: _userProfile, onProfileUpdate: _loadUserProfile),
     const MyDayPage(),
-    const AddContentPage(),
-    const RewardsPage(),
+    const WorkoutProgramPage(), // Replace RewardsPage
     ProfileScreen(
       onNavigateToHome: (index) => _onItemTapped(index),
       onProfileUpdate: _loadUserProfile,
@@ -59,22 +60,9 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _onItemTapped(int index) {
-    if (index == 2) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Add new activity'),
-          backgroundColor: AppColors.accentGreen,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
-    } else {
-      setState(() {
-        _selectedIndex = index;
-      });
-    }
+    setState(() {
+      _selectedIndex = index;
+    });
   }
 
   @override
@@ -111,26 +99,11 @@ class _HomePageState extends State<HomePage> {
               label: "My Day",
             ),
             BottomNavigationBarItem(
-              icon: Container(
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  gradient: AppColors.ctaGradient,
-                  shape: BoxShape.circle,
-                ),
-                child: const CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Colors.transparent,
-                  child: Icon(Icons.add, color: Colors.white, size: 20),
-                ),
-              ),
-              label: "",
+              icon: Icon(_selectedIndex == 2 ? Icons.fitness_center_rounded : Icons.fitness_center_outlined),
+              label: "Workout",
             ),
             BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 3 ? Icons.card_giftcard_rounded : Icons.card_giftcard_outlined),
-              label: "Rewards",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(_selectedIndex == 4 ? Icons.person_rounded : Icons.person_outline),
+              icon: Icon(_selectedIndex == 3 ? Icons.person_rounded : Icons.person_outline),
               label: "Profile",
             ),
           ],
@@ -140,6 +113,7 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
+// ... (The rest of the file remains the same)
 class HomeContent extends StatelessWidget {
   final Map<String, dynamic>? userProfile;
   final VoidCallback onProfileUpdate;

@@ -18,7 +18,7 @@ class AdditionalInfoPage extends StatefulWidget {
 
 class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
   final PageController _pageController = PageController();
-  final int _totalPages = 4;
+  late int _totalPages;
   int _currentPage = 0;
   double _progress = 0.0;
   bool _isProcessing = false;
@@ -31,6 +31,7 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
   final _leanMassController = TextEditingController();
 
   String _gender = 'male';
+  String? _weightGoal;
   String _username = '';
   String _salutation = 'Mr';
 
@@ -39,6 +40,7 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
   @override
   void initState() {
     super.initState();
+    _totalPages = widget.isFirstTime ? 3 : 2;
     _textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
     _progress = 1.0 / _totalPages;
     _pageController.addListener(_pageListener);
@@ -60,6 +62,7 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
           _fatIndexController.text = doc.data()?['fatIndex']?.toString() ?? '';
           _fatMassController.text = doc.data()?['fatMass']?.toString() ?? '';
           _leanMassController.text = doc.data()?['leanMass']?.toString() ?? '';
+          _weightGoal = doc.data()?['weightGoal'];
         });
       } else {
         setState(() {
@@ -119,6 +122,7 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
           'fatIndex': _fatIndexController.text,
           'fatMass': _fatMassController.text,
           'leanMass': _leanMassController.text,
+          'weightGoal': _weightGoal,
           'profileCompleted': true,
           'lastUpdated': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
@@ -216,20 +220,25 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
 
       // WEIGHT
       if (parsedData['weight'] == null) {
-        if (line.contains('kg')) {
+        final lower = line.toLowerCase();
+
+        // Accept only measurement lines, ignore reference/range lines
+        final isMeasurementLine =
+            RegExp(r'^\s*\.{0,3}\s*\d').hasMatch(line) && // starts with dots/spaces then a number
+                line.contains('kg') &&
+                !line.contains('-') &&                         // no ranges
+                !lower.contains('poids') &&                    // exclude "Poids normal..."
+                !lower.contains('masse') &&                    // exclude "Masse de..."
+                !lower.contains('indice');                     // exclude IMC lines
+
+        if (isMeasurementLine) {
           final match = RegExp(r'(\d+[,.]?\d*)\s*kg').firstMatch(line);
           if (match != null) {
             parsedData['weight'] = match.group(1)!.replaceAll(',', '.');
           }
         }
-        final weightMatch = RegExp(r'\b([4-9][0-9]|1[0-4][0-9]|150)\b').firstMatch(line);
-        if (weightMatch != null) {
-          final value = weightMatch.group(0)!;
-          if (int.tryParse(value) != null) {
-            parsedData['weight'] = value;
-          }
-        }
       }
+
 
       // AGE
       if (parsedData['age'] == null) {
@@ -531,6 +540,13 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
 
   @override
   Widget build(BuildContext context) {
+    List<Widget> pages = [];
+    if (widget.isFirstTime) {
+      pages.add(_buildGenderPage());
+    }
+    pages.add(_buildWeightGoalPage());
+    pages.add(_buildCombinedInfoPage());
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -568,12 +584,7 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
             : PageView(
           controller: _pageController,
           physics: const NeverScrollableScrollPhysics(),
-          children: [
-            _buildGenderPage(),
-            _buildInfoPage(controller: _heightController, label: 'Height (cm)', icon: Icons.height, isLastPage: false),
-            _buildInfoPage(controller: _weightController, label: 'Weight (kg)', icon: Icons.monitor_weight, isLastPage: false),
-            _buildInfoPage(controller: _ageController, label: 'Age (Years)', icon: Icons.access_time, isLastPage: true),
-          ],
+          children: pages,
         ),
       ),
     );
@@ -787,66 +798,187 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
     );
   }
 
-  Widget _buildInfoPage({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    required bool isLastPage,
-  }) {
+  Widget _buildTextField(TextEditingController controller, String label, IconData icon, {String? suffix}) {
+    return TextField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      style: TextStyle(color: AppColors.textLight),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: AppColors.textLight.withOpacity(0.7)),
+        prefixIcon: Icon(icon, color: AppColors.accentCyan),
+        suffixText: suffix,
+        suffixStyle: TextStyle(color: AppColors.textLight.withOpacity(0.7)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide.none,
+        ),
+        filled: true,
+        fillColor: AppColors.surfaceDark,
+      ),
+    );
+  }
+
+  Widget _buildCombinedInfoPage() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(left: 24.0, right: 24.0, top: 24.0, bottom: 8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                _buildTextField(_heightController, 'Height', Icons.height, suffix: 'cm'),
+                const SizedBox(height: 16),
+                _buildTextField(_weightController, 'Weight', Icons.monitor_weight, suffix: 'kg'),
+                const SizedBox(height: 16),
+                _buildTextField(_ageController, 'Age', Icons.access_time, suffix: 'Years'),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: _buildTextField(_fatIndexController, 'Fat Index', Icons.pie_chart, suffix: '%')),
+                    const SizedBox(width: 16),
+                    Expanded(child: _buildTextField(_fatMassController, 'Fat Mass', Icons.invert_colors, suffix: 'kg')),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                _buildTextField(_leanMassController, 'Lean Mass', Icons.fitness_center, suffix: 'kg'),
+                const SizedBox(height: 24),
+                // Stacked full-width buttons: primary Scan (filled) + secondary Upload (outlined)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ElevatedButton.icon(
+                      icon: const Icon(Icons.camera_alt, color: AppColors.primaryDark),
+                      label: const Text(
+                        'Scan from Document',
+                        style: TextStyle(color: AppColors.primaryDark),
+                      ),
+                      onPressed: _isProcessing ? null : () => _pickAndProcessImage(ImageSource.camera),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.accentBlue,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.photo_library, color: AppColors.textLight),
+                      label: const Text(
+                        'Upload from Gallery',
+                        style: TextStyle(color: AppColors.textLight),
+                      ),
+                      onPressed: _isProcessing ? null : () => _pickAndProcessImage(ImageSource.gallery),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.accentCyan),
+                        backgroundColor: AppColors.surfaceDark,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+          ),
+        ),
+        // Update/Complete Profile Button - Always at the bottom
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24.0, 8.0, 24.0, 24.0),
+          child: ElevatedButton(
+            onPressed: _isProcessing ? null : _nextPage,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.accentGreen,
+              foregroundColor: AppColors.primaryDark,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              elevation: 4,
+              shadowColor: AppColors.accentGreen.withOpacity(0.5),
+            ),
+            child: Text(
+              widget.isFirstTime ? 'Complete Profile' : 'Update Profile',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWeightGoalPage() {
     return Padding(
       padding: const EdgeInsets.all(24.0),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          TextFormField(
-            controller: controller,
-            keyboardType: TextInputType.number,
-            style: const TextStyle(color: AppColors.textLight),
-            decoration: InputDecoration(
-              labelText: label,
-              labelStyle: TextStyle(color: Colors.grey[400]),
-              prefixIcon: Icon(icon, color: AppColors.accentCyan),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Colors.grey.shade700),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: AppColors.accentGreen, width: 2),
-              ),
+          Text(
+            'What is your primary weight goal?',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textLight,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 20),
-          ElevatedButton.icon(
-            icon: const Icon(Icons.camera_alt),
-            label: const Text('Scan from Document'),
-            onPressed: _isProcessing ? null : () => _pickAndProcessImage(ImageSource.camera),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accentBlue,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              padding: const EdgeInsets.symmetric(vertical: 16),
+          const SizedBox(height: 8),
+          Text(
+            'This helps us tailor your workout and nutrition plan.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: AppColors.textLight.withOpacity(0.7),
+              fontSize: 12,
             ),
           ),
-          const SizedBox(height: 10),
-          ElevatedButton.icon(
-            icon: const Icon(Icons.photo_library),
-            label: const Text('Upload from Gallery'),
-            onPressed: _isProcessing ? null : () => _pickAndProcessImage(ImageSource.gallery),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accentCyan,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
+          const SizedBox(height: 40),
+
+          // Updated Icons: Trending Up/Down/Flat
+          _buildGoalOption(
+            goal: 'Gain',
+            icon: Icons.trending_up,
+            description: 'Increase muscle mass and overall body weight.',
+            isSelected: _weightGoal == 'Gain',
+            onTap: () => setState(() => _weightGoal = 'Gain'),
           ),
+          _buildGoalOption(
+            goal: 'Lose',
+            icon: Icons.trending_down,
+            description: 'Reduce body fat and achieve a lower body weight.',
+            isSelected: _weightGoal == 'Lose',
+            onTap: () => setState(() => _weightGoal = 'Lose'),
+          ),
+          _buildGoalOption(
+            goal: 'Maintain',
+            icon: Icons.trending_flat,
+            description: 'Stay at your current weight while improving body composition.',
+            isSelected: _weightGoal == 'Maintain',
+            onTap: () => setState(() => _weightGoal = 'Maintain'),
+          ),
+
           const Spacer(),
+
+          // Continue Button
           ElevatedButton(
-            onPressed: _isProcessing ? null : _nextPage,
-            child: Text(isLastPage ? 'Complete Profile' : 'Continue'),
+            onPressed: _weightGoal != null ? _nextPage : null,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accentGreen,
+              foregroundColor: AppColors.primaryDark,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               padding: const EdgeInsets.symmetric(vertical: 20),
+              elevation: 4,
+              shadowColor: AppColors.accentGreen.withOpacity(0.5),
+            ),
+            child: const Text(
+              'Continue',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -854,16 +986,71 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
     );
   }
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    _heightController.dispose();
-    _weightController.dispose();
-    _ageController.dispose();
-    _fatIndexController.dispose();
-    _fatMassController.dispose();
-    _leanMassController.dispose();
-    _textRecognizer?.close();
-    super.dispose();
+  Widget _buildGoalOption({
+    required String goal,
+    required IconData icon,
+    required String description,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.accentBlue.withOpacity(0.2) : AppColors.surfaceDark.withOpacity(0.6),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? AppColors.accentBlue : AppColors.textLight.withOpacity(0.3),
+            width: 2,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.accentBlue.withOpacity(0.7),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  '$goal Weight',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textLight,
+                  ),
+                ),
+                const Spacer(),
+                Icon(
+                  isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                  color: isSelected ? AppColors.accentCyan : AppColors.textLight.withOpacity(0.5),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(
+              description,
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.textLight.withOpacity(0.8),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
+
