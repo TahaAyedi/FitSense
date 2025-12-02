@@ -59,12 +59,16 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (_) => const HomePage()),
-            (Route<dynamic> route) => false,
+        (Route<dynamic> route) => false,
       );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.code == 'wrong-password' ? 'Wrong password' : 'Login failed')),
+        SnackBar(
+          content: Text(
+            e.code == 'wrong-password' ? 'Wrong password' : 'Login failed',
+          ),
+        ),
       );
     } finally {
       setState(() => loading = false);
@@ -81,21 +85,35 @@ class _LoginPageState extends State<LoginPage> {
       controller: controller,
       obscureText: isPassword ? _obscurePassword : false,
       validator: (v) => v!.isEmpty ? 'Required' : null,
-      keyboardType: isPassword ? TextInputType.text : TextInputType.emailAddress,
-      style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w500),
+      keyboardType: isPassword
+          ? TextInputType.text
+          : TextInputType.emailAddress,
+      style: TextStyle(
+        color: AppColors.primaryDark,
+        fontWeight: FontWeight.w500,
+      ),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: TextStyle(color: Colors.grey[500], fontWeight: FontWeight.w400),
+        labelStyle: TextStyle(
+          color: Colors.grey[500],
+          fontWeight: FontWeight.w400,
+        ),
         filled: true,
         fillColor: AppColors.textLight,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 18,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.accentGreen, width: 2), // Highlight focus with new green
+          borderSide: const BorderSide(
+            color: AppColors.accentGreen,
+            width: 2,
+          ), // Highlight focus with new green
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -106,16 +124,18 @@ class _LoginPageState extends State<LoginPage> {
             : null,
         suffixIcon: isPassword
             ? IconButton(
-          icon: Icon(
-            _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-            color: Colors.grey[600],
-          ),
-          onPressed: () {
-            setState(() {
-              _obscurePassword = !_obscurePassword;
-            });
-          },
-        )
+                icon: Icon(
+                  _obscurePassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: Colors.grey[600],
+                ),
+                onPressed: () {
+                  setState(() {
+                    _obscurePassword = !_obscurePassword;
+                  });
+                },
+              )
             : null,
       ),
     );
@@ -125,9 +145,7 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.backgroundGradient,
-        ),
+        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
@@ -147,7 +165,10 @@ class _LoginPageState extends State<LoginPage> {
                             height: 50,
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [AppColors.accentGreen, AppColors.accentBlue],
+                                colors: [
+                                  AppColors.accentGreen,
+                                  AppColors.accentBlue,
+                                ],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -160,9 +181,10 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.fitness_center_sharp,
-                                size: 30,
-                                color: AppColors.surfaceDark
+                            child: const Icon(
+                              Icons.fitness_center_sharp,
+                              size: 30,
+                              color: AppColors.surfaceDark,
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -174,7 +196,11 @@ class _LoginPageState extends State<LoginPage> {
                               color: AppColors.textLight,
                               letterSpacing: 1.5,
                               shadows: [
-                                Shadow(color: Colors.black38, offset: Offset(1, 2), blurRadius: 4)
+                                Shadow(
+                                  color: Colors.black38,
+                                  offset: Offset(1, 2),
+                                  blurRadius: 4,
+                                ),
                               ],
                             ),
                           ),
@@ -251,10 +277,7 @@ class _LoginPageState extends State<LoginPage> {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: () {
-                              if (!mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Forgot password feature coming soon!')),
-                              );
+                              _showForgotPasswordDialog();
                             },
                             style: TextButton.styleFrom(
                               padding: EdgeInsets.zero,
@@ -264,7 +287,8 @@ class _LoginPageState extends State<LoginPage> {
                             child: const Text(
                               'Forgot Password?',
                               style: TextStyle(
-                                color: AppColors.accentBlue, // Use Accent Blue for links
+                                color: AppColors
+                                    .accentBlue, // Use Accent Blue for links
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -281,7 +305,9 @@ class _LoginPageState extends State<LoginPage> {
                             style: ElevatedButton.styleFrom(
                               padding: EdgeInsets.zero,
                               elevation: 8,
-                              shadowColor: AppColors.accentGreen.withOpacity(0.5), // Shadow matches the gradient
+                              shadowColor: AppColors.accentGreen.withOpacity(
+                                0.5,
+                              ), // Shadow matches the gradient
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
@@ -293,25 +319,27 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                               child: Container(
                                 alignment: Alignment.center,
-                                constraints: const BoxConstraints(minHeight: 56),
+                                constraints: const BoxConstraints(
+                                  minHeight: 56,
+                                ),
                                 child: loading
                                     ? const SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 3,
-                                    color: AppColors.textLight,
-                                  ),
-                                )
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 3,
+                                          color: AppColors.textLight,
+                                        ),
+                                      )
                                     : const Text(
-                                  'Sign In',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.8,
-                                    color: AppColors.textLight,
-                                  ),
-                                ),
+                                        'Sign In',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 0.8,
+                                          color: AppColors.textLight,
+                                        ),
+                                      ),
                               ),
                             ),
                           ),
@@ -322,10 +350,15 @@ class _LoginPageState extends State<LoginPage> {
                         Row(
                           children: [
                             Expanded(
-                              child: Divider(color: AppColors.textLight.withOpacity(0.2), thickness: 1.5),
+                              child: Divider(
+                                color: AppColors.textLight.withOpacity(0.2),
+                                thickness: 1.5,
+                              ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
                               child: Text(
                                 'New to FitSense ?',
                                 style: TextStyle(
@@ -336,7 +369,10 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ),
                             Expanded(
-                              child: Divider(color: AppColors.textLight.withOpacity(0.2), thickness: 1.5),
+                              child: Divider(
+                                color: AppColors.textLight.withOpacity(0.2),
+                                thickness: 1.5,
+                              ),
                             ),
                           ],
                         ),
@@ -348,12 +384,17 @@ class _LoginPageState extends State<LoginPage> {
                           width: double.infinity,
                           child: OutlinedButton(
                             onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (_) => const SignUpPage())
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const SignUpPage(),
+                              ),
                             ),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: AppColors.accentGreen,
-                              side: const BorderSide(color: AppColors.accentGreen, width: 1.5), // Use Cyber Green border
+                              side: const BorderSide(
+                                color: AppColors.accentGreen,
+                                width: 1.5,
+                              ), // Use Cyber Green border
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
@@ -378,5 +419,96 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _showForgotPasswordDialog() async {
+    final controller = TextEditingController();
+    // prefill if input looks like an email
+    final input = emailOrUsernameController.text.trim();
+    if (isEmail(input)) controller.text = input;
+
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset Password'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: controller,
+              decoration: const InputDecoration(labelText: 'Email or Username'),
+            ),
+            const SizedBox(height: 8),
+            const Text('Enter your email or username to receive a reset link.'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final value = controller.text.trim();
+              Navigator.of(context).pop();
+              await _handleSendPasswordReset(value);
+            },
+            child: const Text('Send'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleSendPasswordReset(String input) async {
+    if (input.isEmpty) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please provide an email or username')),
+      );
+      return;
+    }
+
+    String email = '';
+    if (isEmail(input)) {
+      email = input;
+    } else {
+      try {
+        final snapshot = await FirebaseFirestore.instance
+            .collection('users')
+            .where('username', isEqualTo: input)
+            .limit(1)
+            .get();
+        if (snapshot.docs.isNotEmpty) {
+          email = snapshot.docs.first.data()['email'] as String;
+        } else {
+          if (!mounted) return;
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text('User not found')));
+          return;
+        }
+      } catch (e) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Error finding user')));
+        return;
+      }
+    }
+
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password reset email sent')),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: ${e.message}')));
+    }
   }
 }

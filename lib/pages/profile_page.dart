@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../auth/login_page.dart';
 import '../onboarding/additional_info_page.dart';
 import '../theme/app_colors.dart';
+import '../services/app_state.dart';
+import '../services/translator.dart';
 
 class ProfileScreen extends StatefulWidget {
   final Function(int) onNavigateToHome;
@@ -27,12 +29,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _loadUserProfile();
+    // initialize selectedLang from global app locale and listen for changes
+    selectedLang = appLocale.value.languageCode.toUpperCase();
+    appLocale.addListener(() {
+      setState(() {
+        selectedLang = appLocale.value.languageCode.toUpperCase();
+      });
+    });
   }
 
   Future<void> _loadUserProfile() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
-      final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
       if (doc.exists) {
         setState(() {
           _userProfile = doc.data();
@@ -49,7 +61,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const LoginPage()),
-          (route) => false,
+      (route) => false,
     );
   }
 
@@ -59,9 +71,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         content: Text(msg),
         backgroundColor: AppColors.accentGreen,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
@@ -69,7 +79,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    final userName = _userProfile?['username'] ?? user?.displayName ?? user?.email?.split('@').first ?? 'User';
+    final userName =
+        _userProfile?['username'] ??
+        user?.displayName ??
+        user?.email?.split('@').first ??
+        'User';
     final gender = _userProfile?['gender'] ?? 'male';
     final salutation = gender == 'male' ? 'Mr' : 'Ms';
 
@@ -93,14 +107,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textLight),
+                          icon: const Icon(
+                            Icons.arrow_back_rounded,
+                            color: AppColors.textLight,
+                          ),
                           onPressed: () => widget.onNavigateToHome(0),
                         ),
                       ),
                       const SizedBox(width: 16),
-                      const Text(
-                        "Profile",
-                        style: TextStyle(
+                      Text(
+                        Translator.t('profile'),
+                        style: const TextStyle(
                           color: AppColors.textLight,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -131,54 +148,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   // User Info
                   Text(
-                    "Hello, $salutation $userName!",
+                    "${Translator.t('hello')}, $salutation $userName!",
                     style: const TextStyle(
                       color: AppColors.textLight,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  if (user?.email != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      user!.email!,
-                      style: TextStyle(
-                        color: AppColors.textLight.withOpacity(0.8),
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
                   const SizedBox(height: 8),
-
-                  // Profile Completion Status
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: (_userProfile?['profileCompleted'] == true
-                          ? AppColors.accentGreen
-                          : Colors.orange
-                      ).withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: (_userProfile?['profileCompleted'] == true
-                            ? AppColors.accentGreen
-                            : Colors.orange
-                        ).withOpacity(0.3),
-                      ),
-                    ),
-                    child: Text(
-                      _userProfile?['profileCompleted'] == true
-                          ? "Profile Complete"
-                          : "Profile Incomplete",
-                      style: TextStyle(
-                        color: _userProfile?['profileCompleted'] == true
-                            ? AppColors.accentGreen
-                            : Colors.orange,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -195,13 +172,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 30,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Profile Management Section
                       Text(
-                        "Profile Management",
+                        Translator.t('profile_management'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -213,13 +193,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       // Update Profile
                       _buildSettingItem(
                         icon: Icons.edit_rounded,
-                        title: "Update Profile",
-                        subtitle: "Edit your personal information",
+                        title: Translator.t('update_profile'),
+                        subtitle: Translator.t('update_profile_sub'),
                         onTap: () async {
                           await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const AdditionalInfoPage(isFirstTime: false),
+                              builder: (_) =>
+                                  const AdditionalInfoPage(isFirstTime: false),
                             ),
                           );
                           _loadUserProfile();
@@ -236,13 +217,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           subtitle: "See your health metrics",
                           onTap: () => _showProfileStats(context),
                         ),
-                      if (_userProfile?['profileCompleted'] == true) const SizedBox(height: 12),
+                      if (_userProfile?['profileCompleted'] == true)
+                        const SizedBox(height: 12),
 
                       const SizedBox(height: 30),
 
                       // General Section
                       Text(
-                        "General Settings",
+                        Translator.t('general_settings'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -254,12 +236,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       // Language Setup
                       _buildSettingItem(
                         icon: Icons.language_rounded,
-                        title: "Language Setup",
-                        subtitle: "Choose your preferred language",
+                        title: Translator.t('language_setup'),
+                        subtitle: Translator.t('language_sub'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            _buildLanguageButton("BN", selectedLang == "BN"),
+                            _buildLanguageButton("FR", selectedLang == "FR"),
                             const SizedBox(width: 8),
                             _buildLanguageButton("EN", selectedLang == "EN"),
                           ],
@@ -271,27 +253,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       // Change Password
                       _buildSettingItem(
                         icon: Icons.lock_reset_rounded,
-                        title: "Change Password",
-                        subtitle: "Update your account password",
-                        onTap: () => _showMsg("Change Password"),
+                        title: Translator.t('change_password'),
+                        subtitle: Translator.t('change_password_sub'),
+                        onTap: () => _showChangePasswordDialog(),
                       ),
                       const SizedBox(height: 12),
 
-                      // Privacy Policy
+                      // App Mode (replaces Privacy & Terms)
                       _buildSettingItem(
-                        icon: Icons.privacy_tip_rounded,
-                        title: "Privacy Policy",
-                        subtitle: "Learn about our privacy practices",
-                        onTap: () => _showMsg("Privacy Policy"),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Terms and Conditions
-                      _buildSettingItem(
-                        icon: Icons.description_rounded,
-                        title: "Terms and Conditions",
-                        subtitle: "Read our terms of service",
-                        onTap: () => _showMsg("Terms and Conditions"),
+                        icon: Icons.brightness_6_rounded,
+                        title: Translator.t('app_mode'),
+                        subtitle: Translator.t('app_mode'),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _buildThemeButton(
+                              Translator.t('dark'),
+                              appThemeMode.value == ThemeMode.dark,
+                              ThemeMode.dark,
+                            ),
+                            const SizedBox(width: 8),
+                            _buildThemeButton(
+                              Translator.t('light'),
+                              appThemeMode.value == ThemeMode.light,
+                              ThemeMode.light,
+                            ),
+                          ],
+                        ),
+                        onTap: () {},
                       ),
 
                       const SizedBox(height: 40),
@@ -320,14 +309,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(Icons.logout_rounded, color: Colors.white),
-                              SizedBox(width: 12),
+                              const Icon(
+                                Icons.logout_rounded,
+                                color: Colors.white,
+                              ),
+                              const SizedBox(width: 12),
                               Text(
-                                "LOG OUT",
-                                style: TextStyle(
+                                Translator.t('log_out'),
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
@@ -343,7 +335,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       // App Version
                       Center(
                         child: Text(
-                          "FitSense v1.0.0",
+                          Translator.t('app_version'),
                           style: TextStyle(
                             color: AppColors.textLight.withOpacity(0.5),
                             fontSize: 12,
@@ -492,11 +484,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
             ),
-            trailing ?? Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16,
-              color: AppColors.textLight.withOpacity(0.5),
-            ),
+            trailing ??
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 16,
+                  color: AppColors.textLight.withOpacity(0.5),
+                ),
           ],
         ),
       ),
@@ -507,15 +500,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return GestureDetector(
       onTap: () {
         setState(() => selectedLang = label);
+        // update global locale
+        appLocale.value = Locale(label.toLowerCase());
         _showMsg("Language switched to $label");
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: active ? AppColors.accentGreen : AppColors.primaryDark.withOpacity(0.4),
+          color: active
+              ? AppColors.accentGreen
+              : AppColors.primaryDark.withOpacity(0.4),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: active ? AppColors.accentGreen : AppColors.textLight.withOpacity(0.3),
+            color: active
+                ? AppColors.accentGreen
+                : AppColors.textLight.withOpacity(0.3),
           ),
         ),
         child: Text(
@@ -526,6 +525,131 @@ class _ProfileScreenState extends State<ProfileScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildThemeButton(String label, bool active, ThemeMode mode) {
+    return GestureDetector(
+      onTap: () {
+        appThemeMode.value = mode;
+        _showMsg("Theme switched to $label");
+        setState(() {});
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: active
+              ? AppColors.accentGreen
+              : AppColors.primaryDark.withOpacity(0.4),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: active
+                ? AppColors.accentGreen
+                : AppColors.textLight.withOpacity(0.3),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: active ? Colors.white : AppColors.textLight,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showChangePasswordDialog() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      _showMsg('Not signed in');
+      return;
+    }
+
+    final currentPwdCtrl = TextEditingController();
+    final newPwdCtrl = TextEditingController();
+
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Change Password'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'You can send a reset email or change your password now (requires current password).',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: currentPwdCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Current password',
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: newPwdCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(labelText: 'New password'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              // send reset email to registered email
+              final email = user.email;
+              if (email == null) {
+                _showMsg('No email available');
+                return;
+              }
+              try {
+                await FirebaseAuth.instance.sendPasswordResetEmail(
+                  email: email,
+                );
+                _showMsg('Password reset email sent to $email');
+              } on FirebaseAuthException catch (e) {
+                _showMsg('Error: ${e.message}');
+              }
+            },
+            child: const Text('Send reset email'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final current = currentPwdCtrl.text.trim();
+              final neu = newPwdCtrl.text.trim();
+              if (current.isEmpty || neu.isEmpty) {
+                _showMsg('Please fill current and new password');
+                return;
+              }
+              Navigator.of(context).pop();
+              try {
+                final cred = EmailAuthProvider.credential(
+                  email: user.email!,
+                  password: current,
+                );
+                await user.reauthenticateWithCredential(cred);
+                await user.updatePassword(neu);
+                _showMsg('Password updated successfully');
+              } on FirebaseAuthException catch (e) {
+                _showMsg('Error: ${e.message}');
+              } catch (e) {
+                _showMsg('Failed to update password');
+              }
+            },
+            child: const Text('Change now'),
+          ),
+        ],
       ),
     );
   }
