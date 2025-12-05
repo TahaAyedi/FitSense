@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/meal_model.dart';
 import '../services/meal_service.dart';
+import '../services/meal_suggestion_service.dart';
 
 class MealsPage extends StatefulWidget {
   final String date;
@@ -16,14 +17,11 @@ class MealsPage extends StatefulWidget {
 
 class _MealsPageState extends State<MealsPage> {
   final MealService _mealService = MealService();
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _caloriesController = TextEditingController();
+  final MealSuggestionService _mealSuggestionService = MealSuggestionService();
   final TextEditingController _descriptionController = TextEditingController();
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _caloriesController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -41,44 +39,115 @@ class _MealsPageState extends State<MealsPage> {
 
   // Show add meal dialog
   void _showAddMealDialog() {
-    _nameController.clear();
-    _caloriesController.clear();
     _descriptionController.clear();
 
     showDialog(
       context: context,
+      builder: (context) {
+        // Using a StatefulWidget for the dialog to manage state during analysis
+        return StatefulBuilder(
+          builder: (context, setState) {
+            bool isAnalyzing = false;
+
+            return AlertDialog(
+              title: const Text('Describe Your Meal'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (isAnalyzing)
+                      const Center(child: CircularProgressIndicator())
+                    else
+                      TextField(
+                        controller: _descriptionController,
+                        decoration: const InputDecoration(
+                          labelText: 'e.g., 200g of cooked rice',
+                          border: OutlineInputBorder(),
+                        ),
+                        maxLines: 3,
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: isAnalyzing
+                      ? null
+                      : () async {
+                          final description = _descriptionController.text.trim();
+                          if (description.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please describe your meal.'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          setState(() {
+                            isAnalyzing = true;
+                          });
+
+                          final result = await _mealSuggestionService.getMealInfoFromGemini(description);
+
+                          setState(() {
+                            isAnalyzing = false;
+                          });
+
+                          if (result['success']) {
+                            final mealName = result['mealName'];
+                            final estimatedCalories = result['estimatedCalories'];
+
+                            // Close the description dialog
+                            if (context.mounted) {
+                              Navigator.pop(context);
+                            }
+
+                            // Show the confirmation dialog
+                            _showSaveMealDialog(description, mealName, estimatedCalories.toDouble());
+
+                          } else {
+                             if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Error: ${result['error']}'),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                  child: const Text('Analyze'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showSaveMealDialog(String description, String mealName, double calories) {
+    showDialog(
+      context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add New Meal'),
+        title: Text(mealName),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Meal Name (e.g., Breakfast, Lunch)',
-                  border: OutlineInputBorder(),
+              Text(description),
+              const SizedBox(height: 16),
+              Text(
+                'Estimated Calories: ${calories.toStringAsFixed(0)}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _caloriesController,
-                decoration: const InputDecoration(
-                  labelText: 'Calories',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _descriptionController,
-                decoration: const InputDecoration(
-                  labelText: 'Description (optional)',
-                  border: OutlineInputBorder(),
-                ),
-                maxLines: 2,
               ),
             ],
           ),
@@ -91,22 +160,9 @@ class _MealsPageState extends State<MealsPage> {
           TextButton(
             onPressed: () async {
               try {
-                final name = _nameController.text.trim();
-                final calories = double.tryParse(_caloriesController.text) ?? 0;
-                final description = _descriptionController.text.trim();
-
-                if (name.isEmpty || calories <= 0) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Please fill all required fields'),
-                    ),
-                  );
-                  return;
-                }
-
                 await _mealService.addMeal(
                   date: widget.date,
-                  name: name,
+                  name: mealName,
                   calories: calories,
                   description: description,
                 );
@@ -119,13 +175,13 @@ class _MealsPageState extends State<MealsPage> {
                 }
               } catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text('Error: $e')));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error: $e')),
+                  );
                 }
               }
             },
-            child: const Text('Add'),
+            child: const Text('Save'),
           ),
         ],
       ),

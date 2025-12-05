@@ -124,7 +124,6 @@ class MealService {
     return controller.stream;
   }
 
-  // Try to extract a Firebase console index creation link from an error message.
   String? _extractIndexLink(String message) {
     try {
       final regex = RegExp(r'https?://console\.firebase\.google\.com/\S+');
@@ -134,7 +133,6 @@ class MealService {
     return null;
   }
 
-  // Get daily summary
   Future<DailySummary> getDailySummary(String date) async {
     try {
       final meals = await getMealsForDate(date);
@@ -144,7 +142,6 @@ class MealService {
     }
   }
 
-  // Update a meal
   Future<void> updateMeal({
     required String mealId,
     required String name,
@@ -162,7 +159,6 @@ class MealService {
     }
   }
 
-  // Delete a meal
   Future<void> deleteMeal(String mealId) async {
     try {
       await _firestore.collection('meals').doc(mealId).delete();
@@ -171,7 +167,6 @@ class MealService {
     }
   }
 
-  // Get calories for a specific date
   Future<double> getTotalCaloriesForDate(String date) async {
     try {
       final summary = await getDailySummary(date);
@@ -181,7 +176,6 @@ class MealService {
     }
   }
 
-  // Get meal count for a specific date
   Future<int> getMealCountForDate(String date) async {
     try {
       final summary = await getDailySummary(date);
@@ -189,5 +183,26 @@ class MealService {
     } catch (e) {
       throw Exception('Failed to get meal count: $e');
     }
+  }
+
+  Future<Set<String>> getMealLoggedDaysForMonth(int year, int month) async {
+    final userId = currentUserId;
+    if (userId == null) throw Exception('User not authenticated');
+
+    final firstDayOfMonth = DateTime(year, month, 1);
+    final lastDayOfMonth = DateTime(year, month + 1, 0);
+
+    final querySnapshot = await _firestore
+        .collection('meals')
+        .where('userId', isEqualTo: userId)
+        .where('date', isGreaterThanOrEqualTo: '${firstDayOfMonth.year}-${firstDayOfMonth.month.toString().padLeft(2, '0')}-${firstDayOfMonth.day.toString().padLeft(2, '0')}')
+        .where('date', isLessThanOrEqualTo: '${lastDayOfMonth.year}-${lastDayOfMonth.month.toString().padLeft(2, '0')}-${lastDayOfMonth.day.toString().padLeft(2, '0')}')
+        .get();
+
+    final Set<String> loggedDays = {};
+    for (var doc in querySnapshot.docs) {
+      loggedDays.add(doc.data()['date']);
+    }
+    return loggedDays;
   }
 }

@@ -40,11 +40,13 @@ dependencies:
   cloud_firestore:
   shared_preferences: ^2.5.3
   google_mlkit_text_recognition: ^0.13.0
+  google_mlkit_document_scanner: ^0.4.0
   google_mlkit_image_labeling: ^0.12.1
   image_picker: ^1.1.0
   flutter_bloc: ^8.1.6
   intl: ^0.19.0
   uuid: ^4.4.0
+  http: ^1.2.1
 
 dev_dependencies:
   flutter_test:

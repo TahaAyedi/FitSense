@@ -19,7 +19,6 @@ class Meal {
     required this.createdAt,
   });
 
-  // Convert Meal to JSON for Firestore
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -32,7 +31,6 @@ class Meal {
     };
   }
 
-  // Create Meal from Firestore document
   factory Meal.fromMap(Map<String, dynamic> map) {
     return Meal(
       id: map['id'] ?? '',
@@ -47,7 +45,6 @@ class Meal {
     );
   }
 
-  // Copy with modifications
   Meal copyWith({
     String? id,
     String? userId,
@@ -69,24 +66,20 @@ class Meal {
   }
 }
 
-// Daily summary for a specific date
 class DailySummary {
   final String date;
   final List<Meal> meals;
 
   DailySummary({required this.date, required this.meals});
 
-  // Get total calories for the day
   double getTotalCalories() {
     return meals.fold(0.0, (sum, meal) => sum + meal.calories);
   }
 
-  // Get meal count
   int getMealCount() {
     return meals.length;
   }
 
-  // Get meals by category
   List<Meal> getMealsByName(String name) {
     return meals
         .where((meal) => meal.name.toLowerCase() == name.toLowerCase())

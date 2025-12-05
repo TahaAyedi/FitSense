@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -36,15 +36,31 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
   String _salutation = 'Mr';
 
   TextRecognizer? _textRecognizer;
+  DocumentScanner? _documentScanner;
 
   @override
   void initState() {
     super.initState();
     _totalPages = widget.isFirstTime ? 3 : 2;
     _textRecognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    _documentScanner = DocumentScanner(
+      options: DocumentScannerOptions(
+        mode: ScannerMode.full,
+        isGalleryImport: true,
+      ),
+    );
     _progress = 1.0 / _totalPages;
     _pageController.addListener(_pageListener);
     _loadUserData();
+  }
+
+  @override
+  void dispose() {
+    _pageController.removeListener(_pageListener);
+    _pageController.dispose();
+    _textRecognizer?.close();
+    _documentScanner?.close();
+    super.dispose();
   }
 
   void _loadUserData() async {
@@ -161,30 +177,39 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
     }
   }
 
-  Future<void> _pickAndProcessImage(ImageSource source) async {
-    if (_textRecognizer == null) return;
+  Future<void> _scanDocument() async {
+    if (_textRecognizer == null || _documentScanner == null) return;
 
     try {
-      final pickedFile = await ImagePicker().pickImage(source: source);
-      if (pickedFile == null) return;
-
       setState(() => _isProcessing = true);
 
-      final inputImage = InputImage.fromFilePath(pickedFile.path);
-      final recognizedText = await _textRecognizer!.processImage(inputImage);
+      final result = await _documentScanner!.scanDocument();
+
+      if (result.images.isEmpty) {
+        setState(() => _isProcessing = false);
+        return;
+      }
+
+      final concatenatedText = StringBuffer();
+
+      for (final imagePath in result.images) {
+        final inputImage = InputImage.fromFilePath(imagePath);
+        final recognizedText = await _textRecognizer!.processImage(inputImage);
+        concatenatedText.writeln(recognizedText.text);
+      }
 
       setState(() => _isProcessing = false);
 
       if (!mounted) return;
 
-      final parsedData = _parseTextData(recognizedText.text);
+      final parsedData = _parseTextData(concatenatedText.toString());
       _showParsedDataConfirmation(parsedData);
 
     } catch (e) {
       setState(() => _isProcessing = false);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to process image: $e')),
+        SnackBar(content: Text('Failed to process document: $e')),
       );
     }
   }
@@ -850,31 +875,16 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     ElevatedButton.icon(
-                      icon: const Icon(Icons.camera_alt, color: AppColors.primaryDark),
+                      icon: const Icon(Icons.document_scanner, color: AppColors.primaryDark),
                       label: const Text(
-                        'Scan from Document',
+                        'Scan Document',
                         style: TextStyle(color: AppColors.primaryDark),
                       ),
-                      onPressed: _isProcessing ? null : () => _pickAndProcessImage(ImageSource.camera),
+                      onPressed: _isProcessing ? null : _scanDocument,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.accentBlue,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.photo_library, color: AppColors.textLight),
-                      label: const Text(
-                        'Upload from Gallery',
-                        style: TextStyle(color: AppColors.textLight),
-                      ),
-                      onPressed: _isProcessing ? null : () => _pickAndProcessImage(ImageSource.gallery),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: AppColors.accentCyan),
-                        backgroundColor: AppColors.surfaceDark,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       ),
                     ),
                   ],
@@ -1053,4 +1063,3 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
     );
   }
 }
-

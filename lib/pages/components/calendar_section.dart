@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:fitsense/services/meal_service.dart';
 import 'package:fitsense/theme/app_colors.dart';
 
 class CalendarSection extends StatefulWidget {
@@ -18,15 +18,37 @@ class CalendarSection extends StatefulWidget {
 
 class _CalendarSectionState extends State<CalendarSection> {
   late DateTime _currentMonth;
+  late Future<Set<String>> _mealLoggedDaysFuture;
+  final MealService _mealService = MealService();
 
   @override
   void initState() {
     super.initState();
     _currentMonth = widget.selectedDate;
+    _loadMealDataForMonth();
+  }
+
+  @override
+  void didUpdateWidget(CalendarSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedDate.month != _currentMonth.month || widget.selectedDate.year != _currentMonth.year) {
+      setState(() {
+        _currentMonth = widget.selectedDate;
+        _loadMealDataForMonth();
+      });
+    }
+  }
+
+  void _loadMealDataForMonth() {
+    _mealLoggedDaysFuture = _mealService.getMealLoggedDaysForMonth(
+        _currentMonth.year, _currentMonth.month);
   }
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final isCurrentMonth = _currentMonth.year == now.year && _currentMonth.month == now.month;
+
     return Column(
       children: [
         Row(
@@ -55,54 +77,57 @@ class _CalendarSectionState extends State<CalendarSection> {
                         _currentMonth.month - 1,
                         1,
                       );
+                      _loadMealDataForMonth();
                     });
                   },
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_forward_ios,
                     size: 18,
-                    color: AppColors.textLight,
+                    color: isCurrentMonth ? Colors.grey : AppColors.textLight,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _currentMonth = DateTime(
-                        _currentMonth.year,
-                        _currentMonth.month + 1,
-                        1,
-                      );
-                    });
-                  },
+                  onPressed: isCurrentMonth
+                      ? null
+                      : () {
+                          setState(() {
+                            _currentMonth = DateTime(
+                              _currentMonth.year,
+                              _currentMonth.month + 1,
+                              1,
+                            );
+                            _loadMealDataForMonth();
+                          });
+                        },
                 ),
               ],
             ),
           ],
         ),
         const SizedBox(height: 15),
-        _buildMonthlyCalendar(),
+        FutureBuilder<Set<String>>(
+          future: _mealLoggedDaysFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator(color: AppColors.accentGreen));
+            }
+            final mealLoggedDays = snapshot.data ?? {};
+            return _buildMonthlyCalendar(mealLoggedDays);
+          },
+        ),
       ],
     );
   }
 
   String _getCurrentMonthYear(DateTime date) {
     final months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December',
     ];
     return '${months[date.month - 1]} ${date.year}';
   }
 
-  Widget _buildMonthlyCalendar() {
+  Widget _buildMonthlyCalendar(Set<String> mealLoggedDays) {
     final now = DateTime.now();
     final firstDay = DateTime(_currentMonth.year, _currentMonth.month, 1);
     final lastDay = DateTime(_currentMonth.year, _currentMonth.month + 1, 0);
@@ -119,34 +144,65 @@ class _CalendarSectionState extends State<CalendarSection> {
 
     for (int day = 1; day <= daysInMonth; day++) {
       final date = DateTime(_currentMonth.year, _currentMonth.month, day);
-      final isToday =
-          day == now.day &&
-              _currentMonth.month == now.month &&
-              _currentMonth.year == now.year;
-      final isSelected = day == widget.selectedDate.day &&
-          _currentMonth.month == widget.selectedDate.month &&
-          _currentMonth.year == widget.selectedDate.year;
+      final dateStr = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+      
+      final isToday = date.year == now.year && date.month == now.month && date.day == now.day;
+      final isSelected = date.year == widget.selectedDate.year &&
+          date.month == widget.selectedDate.month &&
+          date.day == widget.selectedDate.day;
+      final isFuture = date.isAfter(now);
+      final hasMeal = mealLoggedDays.contains(dateStr);
+
+      Color backgroundColor = Colors.transparent;
+      Color textColor = AppColors.textLight;
+
+      if (isSelected) {
+        backgroundColor = AppColors.accentGreen;
+        textColor = AppColors.primaryDark;
+      } else if (hasMeal) {
+        backgroundColor = AppColors.accentGreen.withOpacity(0.4);
+      } else if (isToday) {
+        backgroundColor = AppColors.accentGreen.withOpacity(0.3);
+      }
+      
+      if (isFuture) {
+        textColor = Colors.grey.withOpacity(0.5);
+      }
 
       dayWidgets.add(
         GestureDetector(
-          onTap: () => widget.onDateSelected(date),
-          child: Container(
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? AppColors.accentGreen
-                  : (isToday ? AppColors.accentGreen.withOpacity(0.3) : Colors.transparent),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: Text(
+          onTap: isFuture ? null : () => widget.onDateSelected(date),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: backgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              Text(
                 '$day',
                 style: TextStyle(
-                  color: isSelected ? AppColors.primaryDark : AppColors.textLight,
+                  color: textColor,
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                   fontSize: 14,
                 ),
               ),
-            ),
+              if (hasMeal && !isSelected)
+                Positioned(
+                  top: 5,
+                  right: 5,
+                  child: Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: Colors.red,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       );
