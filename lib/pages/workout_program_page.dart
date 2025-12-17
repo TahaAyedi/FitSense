@@ -28,9 +28,9 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('Workout Programs',
+        title: Text('Workout Programs',
             style: TextStyle(
-                color: AppColors.textLight,
+                color: AppColors.textColor,
                 fontWeight: FontWeight.bold,
                 fontSize: 24)),
         backgroundColor: Colors.transparent,
@@ -38,7 +38,7 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
         centerTitle: true,
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: AppColors.backgroundGradient,
         ),
         child: StreamBuilder<List<WorkoutProgram>>(
@@ -52,15 +52,15 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'No workout programs yet. Add one!',
-                      style: TextStyle(color: AppColors.textLight, fontSize: 18),
+                      style: TextStyle(color: AppColors.textColor, fontSize: 18),
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
                       onPressed: () => _showChooseProgramDialog(context, _workoutService),
-                      icon: const Icon(Icons.add, color: AppColors.primaryDark),
-                      label: const Text('Add Program', style: TextStyle(color: AppColors.primaryDark)),
+                      icon: Icon(Icons.add, color: AppColors.primary),
+                      label: Text('Add Program', style: TextStyle(color: AppColors.primary)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.accentGreen,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kBorderRadius)),
@@ -100,7 +100,7 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showChooseProgramDialog(context, _workoutService),
         backgroundColor: AppColors.accentGreen,
-        child: const Icon(Icons.add, color: AppColors.primaryDark),
+        child: Icon(Icons.add, color: AppColors.primary),
       ),
     );
   }
@@ -110,9 +110,9 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
     await showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: AppColors.surfaceDark,
-        title: const Text('Choose a Program',
-            style: TextStyle(color: AppColors.textLight)),
+        backgroundColor: AppColors.surface,
+        title: Text('Choose a Program',
+            style: TextStyle(color: AppColors.textColor)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -146,7 +146,7 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
 
   Widget _buildProgramOption(BuildContext context, String title, VoidCallback onTap) {
     return ListTile(
-      title: Text(title, style: const TextStyle(color: AppColors.textLight)),
+      title: Text(title, style: TextStyle(color: AppColors.textColor)),
       onTap: () {
         Navigator.pop(context);
         onTap();
@@ -156,7 +156,7 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
 
   Widget _buildProgramOptionWithStart(BuildContext context, String title, Function(int?) onCreate) {
     return ListTile(
-      title: Text(title, style: const TextStyle(color: AppColors.textLight)),
+      title: Text(title, style: TextStyle(color: AppColors.textColor)),
       onTap: () async {
         // close the chooser
         Navigator.pop(context);
@@ -165,22 +165,22 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
           builder: (ctx) {
             int? selected = 1;
             return AlertDialog(
-              backgroundColor: AppColors.surfaceDark,
-              title: const Text('Select start day', style: TextStyle(color: AppColors.textLight)),
+              backgroundColor: AppColors.surface,
+              title: Text('Select start day', style: TextStyle(color: AppColors.textColor)),
               content: StatefulBuilder(builder: (context, setState) {
                 return DropdownButtonFormField<int>(
                   initialValue: selected,
-                  decoration: const InputDecoration(labelText: 'Start Day', labelStyle: TextStyle(color: AppColors.textLight)),
+                  decoration: InputDecoration(labelText: 'Start Day', labelStyle: TextStyle(color: AppColors.textColor)),
                   items: List.generate(7, (i) => i + 1).map((d) {
                     final names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-                    return DropdownMenuItem(value: d, child: Text(names[d-1], style: const TextStyle(color: AppColors.textLight)));
+                    return DropdownMenuItem(value: d, child: Text(names[d-1], style: TextStyle(color: AppColors.textColor)));
                   }).toList(),
                   onChanged: (v) => setState(() => selected = v),
                 );
               }),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx, null), child: const Text('Cancel', style: TextStyle(color: AppColors.textLight))),
-                ElevatedButton(onPressed: () => Navigator.pop(ctx, selected), style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentGreen), child: const Text('Create', style: TextStyle(color: AppColors.primaryDark))),
+                TextButton(onPressed: () => Navigator.pop(ctx, null), child: Text('Cancel', style: TextStyle(color: AppColors.textColor))),
+                ElevatedButton(onPressed: () => Navigator.pop(ctx, selected), style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentGreen), child: Text('Create', style: TextStyle(color: AppColors.primary))),
               ],
             );
           },
@@ -205,36 +205,36 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              backgroundColor: AppColors.surfaceDark,
-              title: const Text('New Custom Program',
-                  style: TextStyle(color: AppColors.textLight)),
+              backgroundColor: AppColors.surface,
+              title: Text('New Custom Program',
+                  style: TextStyle(color: AppColors.textColor)),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TextField(
                       controller: nameController,
-                      style: const TextStyle(color: AppColors.textLight),
-                      decoration: const InputDecoration(
+                      style: TextStyle(color: AppColors.textColor),
+                      decoration: InputDecoration(
                         labelText: 'Program Name',
-                        labelStyle: TextStyle(color: AppColors.textLight),
+                        labelStyle: TextStyle(color: AppColors.textColor),
                       ),
                     ),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<int>(
                       initialValue: selectedStartDay,
-                      decoration: const InputDecoration(labelText: 'Start Day', labelStyle: TextStyle(color: AppColors.textLight)),
+                      decoration: InputDecoration(labelText: 'Start Day', labelStyle: TextStyle(color: AppColors.textColor)),
                       items: List.generate(7, (i) => i + 1).map((d) {
                         final names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-                        return DropdownMenuItem(value: d, child: Text(names[d-1], style: const TextStyle(color: AppColors.textLight)));
+                        return DropdownMenuItem(value: d, child: Text(names[d-1], style: TextStyle(color: AppColors.textColor)));
                       }).toList(),
                       onChanged: (v) => setState(() => selectedStartDay = v ?? 1),
                     ),
                     const SizedBox(height: 8),
                     ...days.map((day) => ListTile(
-                          title: Text(day, style: const TextStyle(color: AppColors.textLight)),
+                          title: Text(day, style: TextStyle(color: AppColors.textColor)),
                           trailing: IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.redAccent),
+                            icon: Icon(Icons.delete, color: Colors.redAccent),
                             onPressed: () {
                               setState(() {
                                 days.remove(day);
@@ -244,12 +244,12 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
                         )),
                     TextField(
                       controller: dayController,
-                      style: const TextStyle(color: AppColors.textLight),
+                      style: TextStyle(color: AppColors.textColor),
                       decoration: InputDecoration(
                         labelText: 'Add a Day',
-                        labelStyle: const TextStyle(color: AppColors.textLight),
+                        labelStyle: TextStyle(color: AppColors.textColor),
                         suffixIcon: IconButton(
-                          icon: const Icon(Icons.add, color: AppColors.accentGreen),
+                          icon: Icon(Icons.add, color: AppColors.accentGreen),
                           onPressed: () {
                             if (dayController.text.isNotEmpty) {
                               setState(() {
@@ -267,8 +267,8 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel',
-                      style: TextStyle(color: AppColors.textLight)),
+                  child: Text('Cancel',
+                      style: TextStyle(color: AppColors.textColor)),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -282,8 +282,8 @@ class _WorkoutProgramPageState extends State<WorkoutProgramPage> {
                   },
                   style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.accentGreen),
-                  child: const Text('Create',
-                      style: TextStyle(color: AppColors.primaryDark)),
+                  child: Text('Create',
+                      style: TextStyle(color: AppColors.primary)),
                 ),
               ],
             );
@@ -308,7 +308,7 @@ class ProgramCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColors.surfaceDark.withAlpha(204),
+      color: AppColors.surface.withAlpha(204),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kBorderRadius)),
       elevation: 8,
@@ -324,12 +324,12 @@ class ProgramCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(program.name,
-                      style: const TextStyle(
-                          color: AppColors.textLight,
+                      style: TextStyle(
+                          color: AppColors.textColor,
                           fontSize: 18,
                           fontWeight: FontWeight.bold)),
                   IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.redAccent),
+                    icon: Icon(Icons.delete, color: Colors.redAccent),
                     onPressed: onDelete,
                   ),
                 ],
@@ -343,7 +343,7 @@ class ProgramCard extends StatelessWidget {
                   children: program.days
                       .map((day) => Chip(
                             label: Text(day.name,
-                                style: const TextStyle(color: AppColors.primaryDark)),
+                                style: TextStyle(color: AppColors.primary)),
                             backgroundColor: AppColors.accentGreen,
                           ))
                       .toList(),
@@ -381,8 +381,8 @@ class _WorkoutProgramDetailPageState extends State<WorkoutProgramDetailPage> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(widget.program.name,
-            style: const TextStyle(
-                color: AppColors.textLight,
+            style: TextStyle(
+                color: AppColors.textColor,
                 fontWeight: FontWeight.bold,
                 fontSize: 24)),
         backgroundColor: Colors.transparent,
@@ -390,7 +390,7 @@ class _WorkoutProgramDetailPageState extends State<WorkoutProgramDetailPage> {
         centerTitle: true,
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: AppColors.backgroundGradient,
         ),
         child: StreamBuilder<List<WorkoutDay>>(
@@ -404,15 +404,15 @@ class _WorkoutProgramDetailPageState extends State<WorkoutProgramDetailPage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       'No days in this program yet. Add one!',
-                      style: TextStyle(color: AppColors.textLight, fontSize: 18),
+                      style: TextStyle(color: AppColors.textColor, fontSize: 18),
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
                       onPressed: _addDay,
-                      icon: const Icon(Icons.add, color: AppColors.primaryDark),
-                      label: const Text('Add Day', style: TextStyle(color: AppColors.primaryDark)),
+                      icon: Icon(Icons.add, color: AppColors.primary),
+                      label: Text('Add Day', style: TextStyle(color: AppColors.primary)),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.accentGreen,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kBorderRadius)),
@@ -446,7 +446,7 @@ class _WorkoutProgramDetailPageState extends State<WorkoutProgramDetailPage> {
       floatingActionButton: FloatingActionButton(
         onPressed: _addDay,
         backgroundColor: AppColors.accentGreen,
-        child: const Icon(Icons.add, color: AppColors.primaryDark),
+        child: Icon(Icons.add, color: AppColors.primary),
       ),
     );
   }
@@ -481,7 +481,7 @@ class _WorkoutDayCardState extends State<WorkoutDayCard> {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppColors.surfaceDark.withAlpha(204),
+      color: AppColors.surface.withAlpha(204),
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(kBorderRadius)),
       elevation: 8,
@@ -496,16 +496,16 @@ class _WorkoutDayCardState extends State<WorkoutDayCard> {
                 Expanded(
                   child: TextFormField(
                     initialValue: widget.day.name,
-                    style: const TextStyle(
-                        color: AppColors.textLight,
+                    style: TextStyle(
+                        color: AppColors.textColor,
                         fontSize: 22,
                         fontWeight: FontWeight.bold),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
                       hintText: 'Day Name',
                       hintStyle: TextStyle(
-                          color: AppColors.textLight,
+                          color: AppColors.textColor,
                           fontSize: 22,
                           fontWeight: FontWeight.bold),
                     ),
@@ -516,12 +516,12 @@ class _WorkoutDayCardState extends State<WorkoutDayCard> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete, color: Colors.redAccent),
+                  icon: Icon(Icons.delete, color: Colors.redAccent),
                   onPressed: widget.onDelete,
                 ),
               ],
             ),
-            const Divider(color: AppColors.accentGreen, thickness: 1, height: 20),
+            Divider(color: AppColors.accentGreen, thickness: 1, height: 20),
             ...widget.day.exercises.map((exercise) => ExerciseCard(
                 programId: widget.programId,
                 dayId: widget.day.id,
@@ -531,9 +531,9 @@ class _WorkoutDayCardState extends State<WorkoutDayCard> {
               alignment: Alignment.centerRight,
               child: ElevatedButton.icon(
                 onPressed: _addExercise,
-                icon: const Icon(Icons.add, color: AppColors.primaryDark),
-                label: const Text('Add Exercise',
-                    style: TextStyle(color: AppColors.primaryDark)),
+                icon: Icon(Icons.add, color: AppColors.primary),
+                label: Text('Add Exercise',
+                    style: TextStyle(color: AppColors.primary)),
                 style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.accentGreen,
                     shape: RoundedRectangleBorder(
@@ -582,17 +582,17 @@ class _ExerciseCardState extends State<ExerciseCard> {
         children: [
           TextFormField(
             initialValue: widget.exercise.name,
-            style: const TextStyle(
-                color: AppColors.textLight,
+            style: TextStyle(
+                color: AppColors.textColor,
                 fontSize: 18,
                 fontWeight: FontWeight.w600),
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
               hintText: 'Exercise Name',
-              hintStyle: const TextStyle(color: AppColors.textLight, fontSize: 18),
+              hintStyle: TextStyle(color: AppColors.textColor, fontSize: 18),
               suffixIcon: IconButton(
-                icon: const Icon(Icons.delete, color: Colors.redAccent, size: 20),
+                icon: Icon(Icons.delete, color: Colors.redAccent, size: 20),
                 onPressed: () => _workoutService.deleteExerciseFromDay(
                     widget.programId, widget.dayId, widget.exercise.id),
               ),
@@ -627,8 +627,8 @@ class _ExerciseCardState extends State<ExerciseCard> {
           const SizedBox(height: 8),
           ElevatedButton.icon(
             onPressed: _addSet,
-            icon: const Icon(Icons.add, color: AppColors.primaryDark, size: 16),
-            label: const Text('Add Set', style: TextStyle(color: AppColors.primaryDark)),
+            icon: Icon(Icons.add, color: AppColors.primary, size: 16),
+            label: Text('Add Set', style: TextStyle(color: AppColors.primary)),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.accentGreen.withAlpha(204),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -656,10 +656,10 @@ class SetRow extends StatelessWidget {
         Expanded(
           child: TextFormField(
             initialValue: set.reps.toString(),
-            style: const TextStyle(color: AppColors.textLight),
-            decoration: const InputDecoration(
+            style: TextStyle(color: AppColors.textColor),
+            decoration: InputDecoration(
               labelText: 'Reps',
-              labelStyle: TextStyle(color: AppColors.textLight),
+              labelStyle: TextStyle(color: AppColors.textColor),
             ),
             keyboardType: TextInputType.number,
             onChanged: (value) {
@@ -674,10 +674,10 @@ class SetRow extends StatelessWidget {
         Expanded(
           child: TextFormField(
             initialValue: set.weight.toString(),
-            style: const TextStyle(color: AppColors.textLight),
-            decoration: const InputDecoration(
+            style: TextStyle(color: AppColors.textColor),
+            decoration: InputDecoration(
               labelText: 'Weight',
-              labelStyle: TextStyle(color: AppColors.textLight),
+              labelStyle: TextStyle(color: AppColors.textColor),
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (value) {
@@ -689,7 +689,7 @@ class SetRow extends StatelessWidget {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
+          icon: Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
           onPressed: onDelete,
         )
       ],

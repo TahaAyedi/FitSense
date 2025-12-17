@@ -11,6 +11,7 @@ import 'package:fitsense/services/meal_service.dart';
 import 'package:fitsense/services/pedometer_service.dart';
 import 'package:fitsense/services/usage_tracking_service.dart';
 import 'package:fitsense/theme/app_colors.dart';
+import 'profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -83,7 +84,7 @@ class _MyDayPageState extends State<MyDayPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: AppColors.backgroundGradient,
         ),
         child: SafeArea(
@@ -92,9 +93,153 @@ class _MyDayPageState extends State<MyDayPage> with WidgetsBindingObserver {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const MyAppBar(),
-                const SizedBox(height: 24),
-                _buildGreeting(),
+                // Top app bar (copied from Home design) with time-based greeting
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+                        child: Row(
+                          children: [
+                            // Avatar with gradient ring
+                            InkWell(
+                              onTap: () async {
+                                await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfileScreen(onNavigateToHome: (i) {}, onProfileUpdate: _loadUsername)));
+                                // refresh username when returning
+                                _loadUsername();
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  gradient: AppColors.ctaGradient,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: CircleAvatar(
+                                  radius: 26,
+                                  backgroundColor: AppColors.surface,
+                                  child: Icon(Icons.person_rounded, color: AppColors.accentCyanColor, size: 28),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(width: 12),
+
+                            // Time-based greeting (uses _getGreeting from this page)
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Builder(builder: (context) {
+                                    final greeting = _getGreeting();
+                                    final name = _username != null ? ', $_username' : '';
+                                    return Text(
+                                      '$greeting$name',
+                                      style: TextStyle(
+                                        color: AppColors.textColor,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    );
+                                  }),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Let\'s crush today\'s goals',
+                                    style: TextStyle(
+                                      color: AppColors.textColor.withOpacity(0.75),
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Notifications button
+                            Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withOpacity(0.4),
+                                shape: BoxShape.circle,
+                              ),
+                              child: IconButton(
+                                icon: Icon(Icons.notifications_none_rounded, color: AppColors.textColor),
+                                onPressed: () {},
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // Search bar + quick add
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface.withOpacity(0.9),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.search, color: AppColors.textColor.withOpacity(0.6)),
+                                    const SizedBox(width: 8),
+                                    const Expanded(
+                                      child: TextField(
+                                        decoration: InputDecoration(border: InputBorder.none, hintText: 'Search...'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Container(
+                              decoration: BoxDecoration(
+                                gradient: AppColors.ctaGradient,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: IconButton(
+                                icon: const Icon(Icons.add, color: Colors.white),
+                                onPressed: () {
+                                  // small modal to avoid importing Home's AddContentPage (circular import)
+                                  showModalBottomSheet(
+                                    context: context,
+                                    backgroundColor: AppColors.surface,
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                                    ),
+                                    builder: (ctx) => Padding(
+                                      padding: const EdgeInsets.all(20),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text('Add New', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.textColor)),
+                                          const SizedBox(height: 12),
+                                          Text('Create a new activity or log an item', style: TextStyle(color: AppColors.textColor.withOpacity(0.8))),
+                                          const SizedBox(height: 16),
+                                          ElevatedButton(
+                                            onPressed: () => Navigator.pop(ctx),
+                                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentGreen),
+                                            child: Text('Close', style: TextStyle(color: AppColors.primary)),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 24),
                 _buildWeeklyProgress(),
                 const SizedBox(height: 24),
@@ -148,19 +293,6 @@ class _MyDayPageState extends State<MyDayPage> with WidgetsBindingObserver {
     } else {
       return 'Good Evening';
     }
-  }
-
-  Widget _buildGreeting() {
-    final greeting = _getGreeting();
-    final name = _username != null ? ', $_username' : '';
-    return Text(
-      '$greeting$name!',
-      style: const TextStyle(
-        color: AppColors.textLight,
-        fontSize: 28,
-        fontWeight: FontWeight.bold,
-      ),
-    );
   }
 
   Widget _buildWeeklyProgress() {

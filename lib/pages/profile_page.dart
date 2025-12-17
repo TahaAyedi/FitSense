@@ -20,13 +20,30 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  String selectedLang = "EN";
   Map<String, dynamic>? _userProfile;
+
+  // local double for slider (0 = dark, 1 = bright)
+  double _themeValue = AppColors.isBright.value ? 1.0 : 0.0;
+  late VoidCallback _themeListener;
 
   @override
   void initState() {
     super.initState();
     _loadUserProfile();
+
+    // Listen to global theme changes so UI updates reactively
+    _themeListener = () {
+      setState(() {
+        _themeValue = AppColors.isBright.value ? 1.0 : 0.0;
+      });
+    };
+    AppColors.isBright.addListener(_themeListener);
+  }
+
+  @override
+  void dispose() {
+    AppColors.isBright.removeListener(_themeListener);
+    super.dispose();
   }
 
   Future<void> _loadUserProfile() async {
@@ -74,7 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final salutation = gender == 'male' ? 'Mr' : 'Ms';
 
     return Container(
-      decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+      decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: Column(
@@ -89,19 +106,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          color: AppColors.primaryDark.withOpacity(0.5),
+                          color: AppColors.primary.withOpacity(0.5),
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          icon: const Icon(Icons.arrow_back_rounded, color: AppColors.textLight),
+                          icon: Icon(Icons.arrow_back_rounded, color: AppColors.textColor),
                           onPressed: () => widget.onNavigateToHome(0),
                         ),
                       ),
                       const SizedBox(width: 16),
-                      const Text(
+                      Text(
                         "Profile",
                         style: TextStyle(
-                          color: AppColors.textLight,
+                          color: AppColors.textColor,
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                         ),
@@ -113,16 +130,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // User Avatar
                   Container(
                     padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: AppColors.ctaGradient,
                       shape: BoxShape.circle,
                     ),
-                    child: const CircleAvatar(
+                    child: CircleAvatar(
                       radius: 50,
-                      backgroundColor: AppColors.surfaceDark,
+                      backgroundColor: AppColors.surface,
                       child: Icon(
                         Icons.person_rounded,
-                        color: AppColors.accentCyan,
+                        color: AppColors.accentCyanColor,
                         size: 50,
                       ),
                     ),
@@ -132,8 +149,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   // User Info
                   Text(
                     "Hello, $salutation $userName!",
-                    style: const TextStyle(
-                      color: AppColors.textLight,
+                    style: TextStyle(
+                      color: AppColors.textColor,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
@@ -143,7 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text(
                       user!.email!,
                       style: TextStyle(
-                        color: AppColors.textLight.withOpacity(0.8),
+                        color: AppColors.textColor.withOpacity(0.8),
                         fontSize: 16,
                       ),
                     ),
@@ -187,9 +204,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Expanded(
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: AppColors.surfaceDark,
-                  borderRadius: BorderRadius.only(
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(30),
                     topRight: Radius.circular(30),
                   ),
@@ -205,7 +222,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textLight,
+                          color: AppColors.textColor,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -246,27 +263,86 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.textLight,
+                          color: AppColors.textColor,
                         ),
                       ),
                       const SizedBox(height: 20),
 
-                      // Language Setup
-                      _buildSettingItem(
-                        icon: Icons.language_rounded,
-                        title: "Language Setup",
-                        subtitle: "Choose your preferred language",
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
+                      // Theme Slider (Dark <-> Bright)
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withOpacity(0.4),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: AppColors.accentBlueColor.withOpacity(0.2)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildLanguageButton("BN", selectedLang == "BN"),
-                            const SizedBox(width: 8),
-                            _buildLanguageButton("EN", selectedLang == "EN"),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.accentCyanColor.withOpacity(0.2),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(Icons.brightness_6_rounded, color: AppColors.accentCyanColor, size: 22),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          "Theme",
+                                          style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          _themeValue == 0.0 ? "Dark" : "Bright",
+                                          style: TextStyle(
+                                            fontSize: 13,
+                                            color: AppColors.textColor.withOpacity(0.7),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            // Slider control
+                            Slider(
+                              value: _themeValue,
+                              min: 0.0,
+                              max: 1.0,
+                              divisions: 1,
+                              activeColor: AppColors.accentGreen,
+                              inactiveColor: AppColors.accentBlueColor.withOpacity(0.4),
+                              label: _themeValue == 0.0 ? 'Dark' : 'Bright',
+                              onChanged: (val) {
+                                setState(() {
+                                  _themeValue = val;
+                                });
+                              },
+                              onChangeEnd: (val) {
+                                // Update global theme flag
+                                AppColors.isBright.value = val >= 0.5;
+                                // optional: show a quick message
+                                _showMsg(AppColors.isBright.value ? 'Bright theme enabled' : 'Dark theme enabled');
+                              },
+                            ),
                           ],
                         ),
-                        onTap: () {},
                       ),
-                      const SizedBox(height: 12),
 
                       // Change Password
                       _buildSettingItem(
@@ -345,7 +421,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: Text(
                           "FitSense v1.0.0",
                           style: TextStyle(
-                            color: AppColors.textLight.withOpacity(0.5),
+                            color: AppColors.textColor.withOpacity(0.5),
                             fontSize: 12,
                           ),
                         ),
@@ -381,7 +457,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: AppColors.textLight,
+                  color: AppColors.textColor,
                 ),
               ),
               const SizedBox(height: 20),
@@ -425,14 +501,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Text(
             label,
             style: TextStyle(
-              color: AppColors.textLight.withOpacity(0.8),
+              color: AppColors.textColor.withOpacity(0.8),
               fontSize: 16,
             ),
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: AppColors.textLight,
+            style: TextStyle(
+              color: AppColors.textColor,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
@@ -454,19 +530,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.primaryDark.withOpacity(0.4),
+          color: AppColors.primary.withOpacity(0.4),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.accentBlue.withOpacity(0.2)),
+          border: Border.all(color: AppColors.accentBlueColor.withOpacity(0.2)),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.accentCyan.withOpacity(0.2),
+                color: AppColors.accentCyanColor.withOpacity(0.2),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.accentCyan, size: 22),
+              child: Icon(icon, color: AppColors.accentCyanColor, size: 22),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -475,10 +551,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textLight,
+                      color: AppColors.textColor,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -486,7 +562,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     subtitle,
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppColors.textLight.withOpacity(0.7),
+                      color: AppColors.textColor.withOpacity(0.7),
                     ),
                   ),
                 ],
@@ -495,36 +571,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             trailing ?? Icon(
               Icons.arrow_forward_ios_rounded,
               size: 16,
-              color: AppColors.textLight.withOpacity(0.5),
+              color: AppColors.textColor.withOpacity(0.5),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLanguageButton(String label, bool active) {
-    return GestureDetector(
-      onTap: () {
-        setState(() => selectedLang = label);
-        _showMsg("Language switched to $label");
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: active ? AppColors.accentGreen : AppColors.primaryDark.withOpacity(0.4),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: active ? AppColors.accentGreen : AppColors.textLight.withOpacity(0.3),
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: active ? Colors.white : AppColors.textLight,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
         ),
       ),
     );

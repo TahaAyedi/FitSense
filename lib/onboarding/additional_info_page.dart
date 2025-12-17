@@ -603,7 +603,7 @@ class _AdditionalInfoPageState extends State<AdditionalInfoPage> {
         ),
       ),
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        decoration: BoxDecoration(gradient: AppColors.backgroundGradient),
         child: _isProcessing
             ? _buildLoadingState()
             : PageView(
